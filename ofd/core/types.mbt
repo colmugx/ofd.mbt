@@ -18,7 +18,7 @@ pub type ST_Loc = String
 /// 路径拼接（确保 part1 末尾有 / + 去掉 p2 前导斜杠）
 pub fn st_loc_cat(path : ST_Loc, p2 : String) -> ST_Loc {
   let part1 = if path.has_suffix("/") { path } else { path + "/" }
-  let part2 = if p2.has_prefix("/") { p2[1:].to_string() } else { p2 }
+  let part2 = if p2.has_prefix("/") { p2[1:].to_owned() } else { p2 }
   part1 + part2
 }
 

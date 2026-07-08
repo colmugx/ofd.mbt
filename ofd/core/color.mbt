@@ -25,9 +25,9 @@ fn parse_int_local(s : String) -> Int {
 /// - "C M Y K" 四值 → CMYK
 /// - 数字 → Ref（ColorSpace 引用）
 pub fn parse_color(s : String) -> Color {
-  let t : String = s.trim().to_string()
+  let t : String = s.trim().to_owned()
   if t.has_prefix("#") {
-    let hex = t[1:].to_string()
+    let hex = t[1:].to_owned()
     if hex.length() == 6 {
       RGB(
         parse_hex(hex[:2].to_owned()),

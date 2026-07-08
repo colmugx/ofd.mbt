@@ -21,7 +21,7 @@ pub fn extract_field_value(text : String) -> String? {
           }
       }
   }
-  let value = trim_all(text[sep + 1:].to_string())
+  let value = trim_all(text[sep + 1:].to_owned())
   if value.is_empty() {
     None
   } else {

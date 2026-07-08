@@ -118,7 +118,7 @@ fn tokenize_whitespace(s : String) -> Array[String] {
         cur = ""
       }
     } else {
-      cur += s[i:i + 1].to_string()
+      cur += s[i:i + 1].to_owned()
     }
   }
   if !cur.is_empty() {

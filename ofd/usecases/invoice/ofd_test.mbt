@@ -97,7 +97,7 @@ test "extract_invoice 提取发票字段" {
   let port = make_sample_port()
   let reader = match @reader.OfdReader::open(port) {
     Ok(r) => r
-    Err(e) => fail("open failed")
+    Err(_) => fail("open failed")
   }
   let inv = match extract_invoice(reader) {
     Ok(i) => i
@@ -119,11 +119,11 @@ test "invoice_to_json 输出 JSON" {
   let port = make_sample_port()
   let reader = match @reader.OfdReader::open(port) {
     Ok(r) => r
-    Err(e) => fail("open failed")
+    Err(_) => fail("open failed")
   }
   let inv = match extract_invoice(reader) {
     Ok(i) => i
-    Err(e) => fail("extract failed")
+    Err(_) => fail("extract failed")
   }
   let json = invoice_to_json(inv)
   assert_true(json.contains("24000000000"))

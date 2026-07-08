@@ -10,22 +10,22 @@ pub struct ResourceLocator[Port] {
 }
 
 ///|
-fn[Port : OfdPort] ResourceLocator::new(port : Port) -> ResourceLocator[Port] {
+fn[Port] ResourceLocator::new(port : Port) -> ResourceLocator[Port] {
   { port, work_dir: ["/"], saved: [] }
 }
 
 ///|
-fn[Port : OfdPort] ResourceLocator::pwd(self : ResourceLocator[Port]) -> String {
+fn[Port] ResourceLocator::pwd(self : ResourceLocator[Port]) -> String {
   join_path(self.work_dir)
 }
 
 ///|
-fn[Port : OfdPort] ResourceLocator::save(self : ResourceLocator[Port]) -> Unit {
+fn[Port] ResourceLocator::save(self : ResourceLocator[Port]) -> Unit {
   self.saved.push(self.work_dir.copy())
 }
 
 ///|
-fn[Port : OfdPort] ResourceLocator::restore(
+fn[Port] ResourceLocator::restore(
   self : ResourceLocator[Port],
 ) -> Unit {
   match self.saved.pop() {
@@ -35,14 +35,14 @@ fn[Port : OfdPort] ResourceLocator::restore(
 }
 
 ///|
-fn[Port : OfdPort] ResourceLocator::cd_root(
+fn[Port] ResourceLocator::cd_root(
   self : ResourceLocator[Port],
 ) -> Unit {
   self.work_dir = ["/"]
 }
 
 ///|
-fn[Port : OfdPort] ResourceLocator::cd(
+fn[Port] ResourceLocator::cd(
   self : ResourceLocator[Port],
   path : String,
 ) -> Unit {
@@ -50,7 +50,7 @@ fn[Port : OfdPort] ResourceLocator::cd(
 }
 
 ///|
-fn[Port : OfdPort] ResourceLocator::to_absolute(
+fn[Port] ResourceLocator::to_absolute(
   self : ResourceLocator[Port],
   path : String,
 ) -> String {
@@ -82,7 +82,7 @@ fn[Port : OfdPort] ResourceLocator::read_xml(
 fn split_to_abs(work_dir : Array[String], path : String) -> Array[String] {
   let result = if path.has_prefix("/") { ["/"] } else { work_dir.copy() }
   for seg in path.split("/") {
-    let s = seg.to_string()
+    let s = seg.to_owned()
     if s.is_empty() || s == "." {
       ()
     } else if s == ".." {
