@@ -1,0 +1,101 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "colmugx/ofd/reader"
+
+import {
+  "colmugx/ofd/core",
+  "moonbit-community/XMLParser",
+}
+
+// Values
+pub fn child_text(@XMLParser.XMLElement, String) -> String?
+
+pub fn find_child(@XMLParser.XMLElement, String) -> @XMLParser.XMLElement?
+
+pub fn find_children(@XMLParser.XMLElement, String) -> Array[@XMLParser.XMLElement]
+
+pub fn parse_color_space(@XMLParser.XMLElement) -> @core.ColorSpace
+
+pub fn parse_common_data(@XMLParser.XMLElement) -> @core.CommonData
+
+pub fn parse_composite_object(@XMLParser.XMLElement) -> @core.CompositeObject
+
+pub fn parse_content(@XMLParser.XMLElement) -> @core.Content
+
+pub fn parse_doc_body(@XMLParser.XMLElement) -> @core.DocBody
+
+pub fn parse_doc_info(@XMLParser.XMLElement) -> @core.DocInfo
+
+pub fn parse_document(@XMLParser.XMLElement) -> @core.Document
+
+pub fn parse_draw_param(@XMLParser.XMLElement) -> @core.DrawParam
+
+pub fn parse_font(@XMLParser.XMLElement) -> @core.Font
+
+pub fn parse_image_object(@XMLParser.XMLElement) -> @core.ImageObject
+
+pub fn parse_layer(@XMLParser.XMLElement) -> @core.Layer
+
+pub fn parse_multi_media(@XMLParser.XMLElement) -> @core.MultiMedia
+
+pub fn parse_ofd(@XMLParser.XMLElement) -> @core.OFD
+
+pub fn parse_page(@XMLParser.XMLElement) -> @core.Page
+
+pub fn parse_page_area(@XMLParser.XMLElement) -> @core.PageArea
+
+pub fn parse_page_ref(@XMLParser.XMLElement) -> @core.PageRef
+
+pub fn parse_path_object(@XMLParser.XMLElement) -> @core.PathObject
+
+pub fn parse_res(@XMLParser.XMLElement) -> @core.Res
+
+pub fn parse_template(@XMLParser.XMLElement) -> @core.Template
+
+pub fn parse_template_page_ref(@XMLParser.XMLElement) -> @core.TemplatePageRef
+
+pub fn parse_text_code(@XMLParser.XMLElement) -> @core.TextCode
+
+pub fn parse_text_object(@XMLParser.XMLElement) -> @core.TextObject
+
+// Errors
+
+// Types and methods
+pub(all) enum OfdError {
+  InvalidOfd(String)
+  ZipError(String)
+  XmlError(String)
+  MissingEntry(String)
+  Unsupported(String)
+}
+pub impl Show for OfdError
+
+pub struct OfdReader[Port] {
+  locator : ResourceLocator[Port]
+  ofd : @core.OFD?
+  doc_root : String
+}
+pub fn[Port] OfdReader::doc_dir(Self[Port]) -> String
+pub fn[Port] OfdReader::doc_info(Self[Port]) -> @core.DocInfo?
+pub fn[Port : OfdPort] OfdReader::document(Self[Port]) -> Result[@core.Document, OfdError]
+pub fn[Port : OfdPort] OfdReader::extract_all_text(Self[Port]) -> Result[Array[String], OfdError]
+pub fn[Port : OfdPort] OfdReader::extract_all_text_objects(Self[Port]) -> Result[Array[String], OfdError]
+pub fn[Port : OfdPort] OfdReader::get_page(Self[Port], Int) -> Result[@core.Page, OfdError]
+pub fn[Port : OfdPort] OfdReader::open(Port) -> Result[Self[Port], OfdError]
+pub fn[Port : OfdPort] OfdReader::page_count(Self[Port]) -> Result[Int, OfdError]
+pub fn[Port : OfdPort] OfdReader::read_xml_at(Self[Port], String) -> @XMLParser.XMLDocument?
+
+pub struct ResourceLocator[Port] {
+  port : Port
+  mut work_dir : Array[String]
+  saved : Array[Array[String]]
+}
+
+// Type aliases
+pub type OfdResult[T] = Result[T, OfdError]
+
+// Traits
+pub(open) trait OfdPort {
+  fn list_entries(Self) -> Array[String]
+  fn read_entry(Self, String) -> Bytes?
+}
+

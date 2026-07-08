@@ -1,0 +1,96 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "colmugx/ofd/usecases/invoice"
+
+import {
+  "colmugx/ofd/reader",
+  "moonbit-community/XMLParser",
+}
+
+// Values
+pub fn extract_field_value(String) -> String?
+
+pub fn[Port : @reader.OfdPort] extract_invoice(@reader.OfdReader[Port]) -> Result[VatInvoice, @reader.OfdError]
+
+pub fn find_field(Array[String], Array[String]) -> String?
+
+pub fn invoice_to_json(VatInvoice) -> String
+
+pub fn trim_all(String) -> String
+
+// Errors
+
+// Types and methods
+pub struct CustomDatasExtractor {
+  _placeholder : Unit
+}
+pub fn CustomDatasExtractor::new() -> Self
+
+pub struct ExtractContext {
+  custom_datas : Map[String, String]
+  texts : Array[String]
+  original_invoice : @XMLParser.XMLDocument?
+}
+
+pub enum InvoiceField {
+  InvoiceNo
+  InvoiceCode
+  InvoiceDate
+  BuyerName
+  BuyerTaxNo
+  BuyerAddr
+  BuyerBank
+  SellerName
+  SellerTaxNo
+  SellerAddr
+  SellerBank
+  Amount
+  TaxAmount
+  TotalAmount
+  TotalInWords
+  Payee
+  Checker
+  Receiver
+  MachineNo
+  CheckCode
+}
+
+pub struct OriginalInvoiceExtractor {
+  _placeholder : Unit
+}
+pub fn OriginalInvoiceExtractor::new() -> Self
+
+pub struct PageTextExtractor {
+  _placeholder : Unit
+}
+pub fn PageTextExtractor::new() -> Self
+
+pub(all) struct VatInvoice {
+  invoice_no : String?
+  invoice_code : String?
+  invoice_date : String?
+  buyer_name : String?
+  buyer_tax_no : String?
+  buyer_addr : String?
+  buyer_bank : String?
+  seller_name : String?
+  seller_tax_no : String?
+  seller_addr : String?
+  seller_bank : String?
+  amount : String?
+  tax_amount : String?
+  total_amount : String?
+  total_in_words : String?
+  payee : String?
+  checker : String?
+  receiver : String?
+  machine_no : String?
+  check_code : String?
+}
+
+// Type aliases
+
+// Traits
+pub trait InvoiceExtractor {
+  fn extract(Self, ExtractContext, InvoiceField) -> String?
+}
+

@@ -1,11 +1,22 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "colmugx/ofd"
 
+import {
+  "moonbitlang/core/argparse",
+}
+
 // Values
+pub fn command() -> @argparse.Command
+
+pub fn parse_config(ArrayView[String]) -> CliConfig raise
 
 // Errors
 
 // Types and methods
+pub(all) struct CliConfig {
+  file : String
+  indent : Int
+}
 
 // Type aliases
 

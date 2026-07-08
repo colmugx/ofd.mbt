@@ -1,0 +1,22 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "colmugx/ofd/adaptor"
+
+import {
+  "colmugx/ofd/reader",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct MooncakeOfdPort {
+  entries : Map[String, Bytes]
+}
+pub fn MooncakeOfdPort::from_bytes(Bytes) -> Self raise
+pub impl @reader.OfdPort for MooncakeOfdPort
+
+// Type aliases
+
+// Traits
+

@@ -1,0 +1,307 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "colmugx/ofd/core"
+
+// Values
+pub fn parse_color(String) -> Color
+
+pub fn parse_delta(String, Int) -> Array[Double]
+
+pub fn st_array_parse(String) -> Array[String]
+
+pub fn st_loc_cat(String, String) -> String
+
+pub fn st_loc_filename(String) -> String
+
+pub fn st_loc_is_absolute(String) -> Bool
+
+pub fn st_loc_parent(String) -> String
+
+// Errors
+
+// Types and methods
+pub(all) struct AbbreviatedData {
+  ops : Array[OptVal]
+}
+pub fn AbbreviatedData::parse(String) -> Self
+pub fn AbbreviatedData::size(Self) -> Int
+pub fn AbbreviatedData::to_str(Self) -> String
+
+pub(all) enum Color {
+  Gray(Int)
+  RGB(Int, Int, Int)
+  CMYK(Int, Int, Int, Int)
+  Ref(Int)
+}
+
+pub(all) struct ColorSpace {
+  id : Int
+  type_ : String
+  profile : String?
+  bits_per_component : Int?
+}
+
+pub(all) struct CommonData {
+  max_unit_id : Int
+  page_area : PageArea?
+  public_res : String?
+  document_res : String?
+  template_pages : Array[TemplatePageRef]
+  default_cs : Int?
+}
+pub fn CommonData::default() -> Self
+
+pub(all) struct CompositeObject {
+  id : Int
+  boundary : ST_Box?
+  ctm : Array[Double]?
+  page_blocks : Array[PageBlock]
+}
+
+pub(all) struct Content {
+  layers : Array[Layer]
+}
+
+pub(all) struct DocBody {
+  doc_info : DocInfo?
+  doc_root : String
+  signatures : String?
+}
+
+pub(all) struct DocInfo {
+  doc_id : String?
+  title : String?
+  author : String?
+  subject : String?
+  abstract : String?
+  creation_date : String?
+  mod_date : String?
+  doc_usage : String?
+  cover : String?
+  creator : String?
+  producer : String?
+  creator_version : String?
+  keywords : Array[String]
+  custom_datas : Map[String, String]
+}
+
+pub(all) struct Document {
+  common_data : CommonData
+  pages : Array[PageRef]
+  templates : Array[TemplatePageRef]
+}
+
+pub(all) struct DrawParam {
+  id : Int
+  line_width : Double?
+  line_cap : Int?
+  line_join : Int?
+  miter_limit : Double?
+  fill_color : Color?
+  stroke_color : Color?
+}
+
+pub(all) struct Font {
+  id : Int
+  family_name : String
+  font_name : String
+  charset : String
+  serif : Bool
+  bold : Bool
+  italic : Bool
+  fixed_width : Bool
+  font_file : String?
+}
+
+pub(all) struct ImageObject {
+  id : Int
+  boundary : ST_Box?
+  ctm : Array[Double]?
+  resource_id : Int
+  rule : String
+}
+
+pub(all) struct Layer {
+  id : Int?
+  type_ : LayerType
+  draw_param : Int?
+  page_blocks : Array[PageBlock]
+}
+
+pub(all) enum LayerType {
+  Body
+  Foreground
+  Background
+}
+pub fn LayerType::from_str(String) -> Self
+
+pub(all) struct MultiMedia {
+  id : Int
+  type_ : String
+  format : String
+  file_loc : String?
+}
+
+pub(all) struct OFD {
+  version : String
+  doc_bodies : Array[DocBody]
+}
+
+pub(all) struct OptVal {
+  op : PathOp
+  args : Array[Double]
+}
+pub fn OptVal::to_str(Self) -> String
+
+pub(all) struct Page {
+  id : Int?
+  area : PageArea?
+  content : Content?
+  page_res : String?
+  templates : Array[Template]
+}
+
+pub(all) struct PageArea {
+  physical_box : ST_Box?
+  application_box : ST_Box?
+  bleed_box : ST_Box?
+  content_box : ST_Box?
+}
+
+pub(all) enum PageBlock {
+  TextObject(TextObject)
+  PathObject(PathObject)
+  ImageObject(ImageObject)
+  CompositeObject(CompositeObject)
+  PageBlock(Array[PageBlock])
+}
+
+pub(all) struct PageRef {
+  id : Int
+  base_loc : String
+}
+
+pub(all) struct PathObject {
+  id : Int
+  boundary : ST_Box?
+  ctm : Array[Double]?
+  stroke : Bool
+  fill : Bool
+  rule : String
+  fill_color : Color?
+  stroke_color : Color?
+  line_width : Double?
+  abbreviated_data : AbbreviatedData
+}
+
+pub(all) enum PathOp {
+  S
+  M
+  L
+  Q
+  B
+  A
+  C
+  CM
+}
+pub fn PathOp::from_str(String) -> Self?
+pub fn PathOp::to_str(Self) -> String
+
+pub(all) struct Region {
+  segments : Array[RegionSegment]
+}
+
+pub(all) enum RegionSegment {
+  Move(ST_Pos)
+  Line(ST_Pos)
+  CubicBezier(ST_Pos, ST_Pos, ST_Pos)
+  QuadraticBezier(ST_Pos, ST_Pos)
+  Arc(Double, Double, Double, Bool, Bool, ST_Pos)
+  Close
+}
+
+pub(all) struct Res {
+  base_loc : String?
+  fonts : Array[Font]
+  color_spaces : Array[ColorSpace]
+  draw_params : Array[DrawParam]
+  multi_medias : Array[MultiMedia]
+}
+
+pub(all) struct ST_Box {
+  x : Double
+  y : Double
+  w : Double
+  h : Double
+}
+pub fn ST_Box::new(x~ : Double, y~ : Double, w~ : Double, h~ : Double) -> Self
+pub fn ST_Box::parse(String) -> Self?
+pub fn ST_Box::to_string(Self) -> String
+
+pub(all) struct ST_Pos {
+  x : Double
+  y : Double
+}
+pub fn ST_Pos::new(x~ : Double, y~ : Double) -> Self
+pub fn ST_Pos::parse(String) -> Self?
+pub fn ST_Pos::to_string(Self) -> String
+
+pub(all) struct Template {
+  template_id : Int
+  z_order : LayerType
+}
+
+pub(all) struct TemplatePageRef {
+  id : Int
+  base_loc : String
+  z_order : String
+}
+
+pub(all) struct TextCode {
+  x : Double?
+  y : Double?
+  delta_x : Array[Double]
+  delta_y : Array[Double]
+  text : String
+}
+
+pub(all) struct TextObject {
+  id : Int
+  boundary : ST_Box?
+  ctm : Array[Double]?
+  font : Int
+  size : Double
+  fill : Bool
+  stroke : Bool
+  fill_color : Color?
+  stroke_color : Color?
+  h_scale : Double?
+  weight : Weight
+  italic : Bool
+  underline : Bool
+  strikeout : Bool
+  overline : Bool
+  text_codes : Array[TextCode]
+}
+
+pub(all) enum Weight {
+  W100
+  W200
+  W300
+  W400
+  W500
+  W600
+  W700
+  W800
+  W900
+}
+pub fn Weight::from_int(Int) -> Self
+
+// Type aliases
+pub type ST_ID = Int
+
+pub type ST_Loc = String
+
+pub type ST_RefID = Int
+
+// Traits
+
