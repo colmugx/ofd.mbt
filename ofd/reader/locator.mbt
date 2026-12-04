@@ -25,9 +25,7 @@ fn[Port] ResourceLocator::save(self : ResourceLocator[Port]) -> Unit {
 }
 
 ///|
-fn[Port] ResourceLocator::restore(
-  self : ResourceLocator[Port],
-) -> Unit {
+fn[Port] ResourceLocator::restore(self : ResourceLocator[Port]) -> Unit {
   match self.saved.pop() {
     Some(d) => self.work_dir = d
     None => ()
@@ -35,9 +33,7 @@ fn[Port] ResourceLocator::restore(
 }
 
 ///|
-fn[Port] ResourceLocator::cd_root(
-  self : ResourceLocator[Port],
-) -> Unit {
+fn[Port] ResourceLocator::cd_root(self : ResourceLocator[Port]) -> Unit {
   self.work_dir = ["/"]
 }
 
