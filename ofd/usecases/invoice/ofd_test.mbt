@@ -69,7 +69,7 @@ fn mk_page_xml() -> String {
 
 ///|
 fn make_sample_port() -> TestPort {
-  let entries : Map[String, Bytes] = {}
+  let entries : Map[String, Bytes] = Map([])
   entries["/OFD.xml"] = @encoding/utf8.encode(mk_ofd_xml())
   entries["/Doc_0/Document.xml"] = @encoding/utf8.encode(mk_document_xml())
   entries["/Doc_0/Pages/Page_0/Content.xml"] = @encoding/utf8.encode(
@@ -99,7 +99,7 @@ test "extract_invoice 提取发票字段" {
     Ok(r) => r
     Err(_) => fail("open failed")
   }
-  let inv = match extract_invoice(reader) {
+  let inv = match @invoice.extract_invoice(reader) {
     Ok(i) => i
     Err(e) => fail("extract failed: " + e.to_string())
   }
@@ -121,11 +121,11 @@ test "invoice_to_json 输出 JSON" {
     Ok(r) => r
     Err(_) => fail("open failed")
   }
-  let inv = match extract_invoice(reader) {
+  let inv = match @invoice.extract_invoice(reader) {
     Ok(i) => i
     Err(_) => fail("extract failed")
   }
-  let json = invoice_to_json(inv)
+  let json = @invoice.invoice_to_json(inv)
   assert_true(json.contains("24000000000"))
   assert_true(json.contains("测试科技有限公司"))
   assert_true(json.contains("InvoiceNo"))
@@ -133,10 +133,13 @@ test "invoice_to_json 输出 JSON" {
 
 ///|
 test "extract_field_value 冒号后取值" {
-  assert_eq(extract_field_value("名称: 测试公司"), Some("测试公司"))
-  assert_eq(extract_field_value("税号：12345"), Some("12345"))
-  assert_eq(extract_field_value("金额 1000.00"), Some("1000.00"))
-  assert_true(extract_field_value("无分隔符纯文本") is None)
+  assert_eq(
+    @invoice.extract_field_value("名称: 测试公司"),
+    Some("测试公司"),
+  )
+  assert_eq(@invoice.extract_field_value("税号：12345"), Some("12345"))
+  assert_eq(@invoice.extract_field_value("金额 1000.00"), Some("1000.00"))
+  assert_true(@invoice.extract_field_value("无分隔符纯文本") is None)
 }
 
 ///|
@@ -144,13 +147,16 @@ test "find_field 在文本数组中找字段" {
   let texts = [
     "发票号码: 24000000000", "名称: 测试公司", "金额: 1130.00",
   ]
-  assert_eq(find_field(texts, ["发票号码"]), Some("24000000000"))
-  assert_eq(find_field(texts, ["名称", "公司名"]), Some("测试公司"))
-  assert_eq(find_field(texts, ["不存在"]), None)
+  assert_eq(@invoice.find_field(texts, ["发票号码"]), Some("24000000000"))
+  assert_eq(
+    @invoice.find_field(texts, ["名称", "公司名"]),
+    Some("测试公司"),
+  )
+  assert_eq(@invoice.find_field(texts, ["不存在"]), None)
 }
 
 ///|
 test "trim_all 去首尾空白" {
-  assert_eq(trim_all("  abc  "), "abc")
-  assert_eq(trim_all("\n\txyz\n"), "xyz")
+  assert_eq(@invoice.trim_all("  abc  "), "abc")
+  assert_eq(@invoice.trim_all("\n\txyz\n"), "xyz")
 }

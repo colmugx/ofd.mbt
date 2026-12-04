@@ -9,7 +9,7 @@
 pub fn parse_ofd(elem : @xml.XMLElement) -> OFD {
   let version = elem.get_attribute("Version").unwrap_or("1.1")
   let doc_bodies = find_children(elem, "DocBody").map(parse_doc_body)
-  { version, doc_bodies }
+  { version, doc_bodies, }
 }
 
 ///|
@@ -33,7 +33,7 @@ pub fn parse_doc_info(elem : @xml.XMLElement) -> DocInfo {
     Some(e) => @core.st_array_parse(e.get_text())
     None => []
   }
-  let custom_datas : Map[String, String] = {}
+  let custom_datas : Map[String, String] = Map([])
   match find_child(elem, "CustomDatas") {
     Some(cd_root) =>
       for cd in find_children(cd_root, "CustomData") {
@@ -49,7 +49,7 @@ pub fn parse_doc_info(elem : @xml.XMLElement) -> DocInfo {
     title: child_text(elem, "Title"),
     author: child_text(elem, "Author"),
     subject: child_text(elem, "Subject"),
-    abstract: child_text(elem, "Abstract"),
+    abstract_text: child_text(elem, "Abstract"),
     creation_date: child_text(elem, "CreationDate"),
     mod_date: child_text(elem, "ModDate"),
     doc_usage: child_text(elem, "DocUsage"),
@@ -73,7 +73,7 @@ pub fn parse_document(elem : @xml.XMLElement) -> Document {
     Some(e) => find_children(e, "Page").map(parse_page_ref)
     None => []
   }
-  { common_data, pages, templates: common_data.template_pages }
+  { common_data, pages, templates: common_data.template_pages, }
 }
 
 ///|
@@ -166,7 +166,7 @@ pub fn parse_page(elem : @xml.XMLElement) -> Page {
 ///|
 /// §9.2 Content::from_xml → parse_content
 pub fn parse_content(elem : @xml.XMLElement) -> Content {
-  { layers: find_children(elem, "Layer").map(parse_layer) }
+  { layers: find_children(elem, "Layer").map(parse_layer), }
 }
 
 ///|
@@ -180,7 +180,7 @@ pub fn parse_layer(elem : @xml.XMLElement) -> Layer {
     None => None
   }
   let page_blocks = parse_page_blocks(elem)
-  { id: Some(attr_int(elem, "ID")), type_, draw_param, page_blocks }
+  { id: Some(attr_int(elem, "ID")), type_, draw_param, page_blocks, }
 }
 
 ///|
@@ -215,7 +215,7 @@ pub fn parse_template(elem : @xml.XMLElement) -> Template {
   let z_order = @core.LayerType::from_str(
     elem.get_attribute("ZOrder").unwrap_or("Background"),
   )
-  { template_id, z_order }
+  { template_id, z_order, }
 }
 
 ///|

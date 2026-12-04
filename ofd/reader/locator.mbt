@@ -1,6 +1,6 @@
 ///|
 /// ResourceLocator — OFD 虚拟文件系统路径解析
-/// 对标 ofdrw ResourceLocator：cd/pwd/save/restore + 相对→绝对路径 + ../. 处理
+/// 对标 ofdrw ResourceLocator：cd/save/restore + 相对→绝对路径 + ../. 处理
 
 ///|
 pub struct ResourceLocator[Port] {
@@ -11,12 +11,7 @@ pub struct ResourceLocator[Port] {
 
 ///|
 fn[Port] ResourceLocator::new(port : Port) -> ResourceLocator[Port] {
-  { port, work_dir: ["/"], saved: [] }
-}
-
-///|
-fn[Port] ResourceLocator::pwd(self : ResourceLocator[Port]) -> String {
-  join_path(self.work_dir)
+  { port, work_dir: ["/"], saved: [], }
 }
 
 ///|
@@ -30,11 +25,6 @@ fn[Port] ResourceLocator::restore(self : ResourceLocator[Port]) -> Unit {
     Some(d) => self.work_dir = d
     None => ()
   }
-}
-
-///|
-fn[Port] ResourceLocator::cd_root(self : ResourceLocator[Port]) -> Unit {
-  self.work_dir = ["/"]
 }
 
 ///|

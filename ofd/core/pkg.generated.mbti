@@ -4,7 +4,7 @@ package "colmugx/ofd/core"
 // Values
 pub fn parse_color(String) -> Color
 
-pub fn parse_delta(String, Int) -> Array[Double]
+pub fn parse_delta(String, Int32) -> Array[Double]
 
 pub fn st_array_parse(String) -> Array[String]
 
@@ -23,35 +23,35 @@ pub(all) struct AbbreviatedData {
   ops : Array[OptVal]
 }
 pub fn AbbreviatedData::parse(String) -> Self
-pub fn AbbreviatedData::size(Self) -> Int
+pub fn AbbreviatedData::size(Self) -> Int32
 pub fn AbbreviatedData::to_str(Self) -> String
 
 pub(all) enum Color {
-  Gray(Int)
-  RGB(Int, Int, Int)
-  CMYK(Int, Int, Int, Int)
-  Ref(Int)
+  Gray(Int32)
+  RGB(Int32, Int32, Int32)
+  CMYK(Int32, Int32, Int32, Int32)
+  Ref(Int32)
 }
 
 pub(all) struct ColorSpace {
-  id : Int
+  id : Int32
   type_ : String
   profile : String?
-  bits_per_component : Int?
+  bits_per_component : Int32?
 }
 
 pub(all) struct CommonData {
-  max_unit_id : Int
+  max_unit_id : Int32
   page_area : PageArea?
   public_res : String?
   document_res : String?
   template_pages : Array[TemplatePageRef]
-  default_cs : Int?
+  default_cs : Int32?
 }
 pub fn CommonData::default() -> Self
 
 pub(all) struct CompositeObject {
-  id : Int
+  id : Int32
   boundary : ST_Box?
   ctm : Array[Double]?
   page_blocks : Array[PageBlock]
@@ -72,7 +72,7 @@ pub(all) struct DocInfo {
   title : String?
   author : String?
   subject : String?
-  abstract : String?
+  abstract_text : String?
   creation_date : String?
   mod_date : String?
   doc_usage : String?
@@ -91,17 +91,17 @@ pub(all) struct Document {
 }
 
 pub(all) struct DrawParam {
-  id : Int
+  id : Int32
   line_width : Double?
-  line_cap : Int?
-  line_join : Int?
+  line_cap : Int32?
+  line_join : Int32?
   miter_limit : Double?
   fill_color : Color?
   stroke_color : Color?
 }
 
 pub(all) struct Font {
-  id : Int
+  id : Int32
   family_name : String
   font_name : String
   charset : String
@@ -113,17 +113,17 @@ pub(all) struct Font {
 }
 
 pub(all) struct ImageObject {
-  id : Int
+  id : Int32
   boundary : ST_Box?
   ctm : Array[Double]?
-  resource_id : Int
+  resource_id : Int32
   rule : String
 }
 
 pub(all) struct Layer {
-  id : Int?
+  id : Int32?
   type_ : LayerType
-  draw_param : Int?
+  draw_param : Int32?
   page_blocks : Array[PageBlock]
 }
 
@@ -135,7 +135,7 @@ pub(all) enum LayerType {
 pub fn LayerType::from_str(String) -> Self
 
 pub(all) struct MultiMedia {
-  id : Int
+  id : Int32
   type_ : String
   format : String
   file_loc : String?
@@ -153,7 +153,7 @@ pub(all) struct OptVal {
 pub fn OptVal::to_str(Self) -> String
 
 pub(all) struct Page {
-  id : Int?
+  id : Int32?
   area : PageArea?
   content : Content?
   page_res : String?
@@ -176,12 +176,12 @@ pub(all) enum PageBlock {
 }
 
 pub(all) struct PageRef {
-  id : Int
+  id : Int32
   base_loc : String
 }
 
 pub(all) struct PathObject {
-  id : Int
+  id : Int32
   boundary : ST_Box?
   ctm : Array[Double]?
   stroke : Bool
@@ -246,12 +246,12 @@ pub fn ST_Pos::parse(String) -> Self?
 pub fn ST_Pos::to_string(Self) -> String
 
 pub(all) struct Template {
-  template_id : Int
+  template_id : Int32
   z_order : LayerType
 }
 
 pub(all) struct TemplatePageRef {
-  id : Int
+  id : Int32
   base_loc : String
   z_order : String
 }
@@ -265,10 +265,10 @@ pub(all) struct TextCode {
 }
 
 pub(all) struct TextObject {
-  id : Int
+  id : Int32
   boundary : ST_Box?
   ctm : Array[Double]?
-  font : Int
+  font : Int32
   size : Double
   fill : Bool
   stroke : Bool
@@ -294,14 +294,13 @@ pub(all) enum Weight {
   W800
   W900
 }
-pub fn Weight::from_int(Int) -> Self
+pub fn Weight::from_int(Int32) -> Self
 
 // Type aliases
-pub type ST_ID = Int
+pub type ST_ID = Int32
 
 pub type ST_Loc = String
 
-pub type ST_RefID = Int
+pub type ST_RefID = Int32
 
 // Traits
-

@@ -67,6 +67,7 @@ pub(all) enum OfdError {
   MissingEntry(String)
   Unsupported(String)
 }
+pub fn OfdError::to_string(Self) -> String
 pub impl Show for OfdError
 
 pub struct OfdReader[Port] {
@@ -79,9 +80,9 @@ pub fn[Port] OfdReader::doc_info(Self[Port]) -> @core.DocInfo?
 pub fn[Port : OfdPort] OfdReader::document(Self[Port]) -> Result[@core.Document, OfdError]
 pub fn[Port : OfdPort] OfdReader::extract_all_text(Self[Port]) -> Result[Array[String], OfdError]
 pub fn[Port : OfdPort] OfdReader::extract_all_text_objects(Self[Port]) -> Result[Array[String], OfdError]
-pub fn[Port : OfdPort] OfdReader::get_page(Self[Port], Int) -> Result[@core.Page, OfdError]
+pub fn[Port : OfdPort] OfdReader::get_page(Self[Port], Int32) -> Result[@core.Page, OfdError]
 pub fn[Port : OfdPort] OfdReader::open(Port) -> Result[Self[Port], OfdError]
-pub fn[Port : OfdPort] OfdReader::page_count(Self[Port]) -> Result[Int, OfdError]
+pub fn[Port : OfdPort] OfdReader::page_count(Self[Port]) -> Result[Int32, OfdError]
 pub fn[Port : OfdPort] OfdReader::read_xml_at(Self[Port], String) -> @XMLParser.XMLDocument?
 
 pub struct ResourceLocator[Port] {
@@ -98,4 +99,3 @@ pub(open) trait OfdPort {
   fn list_entries(Self) -> Array[String]
   fn read_entry(Self, String) -> Bytes?
 }
-

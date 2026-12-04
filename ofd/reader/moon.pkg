@@ -2,4 +2,5 @@ import {
   "colmugx/ofd/core",
   "moonbit-community/XMLParser" @xml,
   "moonbitlang/core/encoding/utf8" @encoding,
+  "moonbitlang/core/string",
 }

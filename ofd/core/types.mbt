@@ -3,11 +3,11 @@
 
 ///|
 /// §7.1 ST_ID — 正整数标识符
-pub type ST_ID = Int
+pub type ST_ID = Int32
 
 ///|
 /// §7.2 ST_RefID — 引用标识符
-pub type ST_RefID = Int
+pub type ST_RefID = Int32
 
 ///|
 /// §7.3 ST_Loc — 包结构内文件的路径
@@ -48,7 +48,7 @@ pub fn st_loc_is_absolute(path : ST_Loc) -> Bool {
 
 ///|
 /// 字符串中某字符的最后一个下标
-fn last_slash_index(s : String) -> Int? {
+fn last_slash_index(s : String) -> Int32? {
   let mut i = s.length() - 1
   while i >= 0 {
     if s[i] == '/' {
@@ -75,7 +75,7 @@ pub fn ST_Box::new(
   w~ : Double,
   h~ : Double,
 ) -> ST_Box {
-  { x, y, w, h }
+  { x, y, w, h, }
 }
 
 ///|
@@ -96,7 +96,7 @@ pub fn ST_Box::parse(s : String) -> ST_Box? {
     let y = parse_double_raise(nums[1].to_owned())
     let w = parse_double_raise(nums[2].to_owned())
     let h = parse_double_raise(nums[3].to_owned())
-    Some({ x, y, w, h })
+    Some({ x, y, w, h, })
   } catch {
     _ => None
   }
@@ -116,7 +116,7 @@ pub(all) struct ST_Pos {
 
 ///|
 pub fn ST_Pos::new(x~ : Double, y~ : Double) -> ST_Pos {
-  { x, y }
+  { x, y, }
 }
 
 ///|
@@ -129,7 +129,7 @@ pub fn ST_Pos::parse(s : String) -> ST_Pos? {
   try {
     let x = parse_double_raise(nums[0].to_owned())
     let y = parse_double_raise(nums[1].to_owned())
-    Some({ x, y })
+    Some({ x, y, })
   } catch {
     _ => None
   }

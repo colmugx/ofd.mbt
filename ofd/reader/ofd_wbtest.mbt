@@ -1,24 +1,4 @@
-// 白盒测试：reader 层（ST 类型解析、路径解析、OfdPort、AbbreviatedData、DeltaTool）
-
-///|
-/// 内存版 OfdPort，用于测试（绕过真实 zip 解包）
-struct MemOfdPort {
-  entries : Map[String, Bytes]
-}
-
-///|
-impl OfdPort for MemOfdPort with fn list_entries(self) {
-  let result : Array[String] = []
-  for k in self.entries.keys() {
-    result.push(k)
-  }
-  result
-}
-
-///|
-impl OfdPort for MemOfdPort with fn read_entry(self, path) {
-  self.entries.get(path)
-}
+// 白盒测试：reader 层（ST 类型解析、路径解析、AbbreviatedData、DeltaTool）
 
 ///|
 test "ST_Box::parse 正常" {

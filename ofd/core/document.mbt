@@ -23,7 +23,7 @@ pub(all) struct DocInfo {
   title : String?
   author : String?
   subject : String?
-  abstract : String?
+  abstract_text : String?
   creation_date : String?
   mod_date : String?
   doc_usage : String?

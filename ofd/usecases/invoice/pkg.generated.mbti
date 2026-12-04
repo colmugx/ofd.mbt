@@ -93,4 +93,3 @@ pub(all) struct VatInvoice {
 pub trait InvoiceExtractor {
   fn extract(Self, ExtractContext, InvoiceField) -> String?
 }
-

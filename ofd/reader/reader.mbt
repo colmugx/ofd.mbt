@@ -27,10 +27,6 @@ using @core {
   type ImageObject,
   type CompositeObject,
   type ST_Box,
-  type Weight,
-  type Color,
-  type AbbreviatedData,
-  type LayerType,
 }
 
 ///|
@@ -57,7 +53,7 @@ pub fn[Port : OfdPort] OfdReader::open(
       if doc_root.is_empty() {
         return Err(InvalidOfd("DocRoot is empty in first DocBody"))
       }
-      Ok({ locator, ofd: Some(ofd), doc_root })
+      Ok({ locator, ofd: Some(ofd), doc_root, })
     }
     None => Err(InvalidOfd("No DocBody in OFD.xml"))
   }
@@ -122,7 +118,7 @@ fn[Port : OfdPort] OfdReader::read_document_inner(
 ///|
 pub fn[Port : OfdPort] OfdReader::page_count(
   self : OfdReader[Port],
-) -> OfdResult[Int] {
+) -> OfdResult[Int32] {
   match self.document() {
     Ok(doc) => Ok(doc.pages.length())
     Err(e) => Err(e)
@@ -133,7 +129,7 @@ pub fn[Port : OfdPort] OfdReader::page_count(
 /// 取第 pageNum 页（1-based）的 Page 对象
 pub fn[Port : OfdPort] OfdReader::get_page(
   self : OfdReader[Port],
-  page_num : Int,
+  page_num : Int32,
 ) -> OfdResult[Page] {
   let doc = match self.document() {
     Ok(d) => d

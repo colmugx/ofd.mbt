@@ -10,7 +10,7 @@ pub struct CustomDatasExtractor {
 
 ///|
 pub fn CustomDatasExtractor::new() -> CustomDatasExtractor {
-  { _placeholder: () }
+  { _placeholder: (), }
 }
 
 ///|

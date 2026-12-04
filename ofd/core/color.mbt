@@ -4,15 +4,15 @@
 ///|
 /// §9.6 CT_Color — 支持 Gray/RGB/CMYK/引用 ColorSpace
 pub(all) enum Color {
-  Gray(Int)
-  RGB(Int, Int, Int)
-  CMYK(Int, Int, Int, Int)
+  Gray(Int32)
+  RGB(Int32, Int32, Int32)
+  CMYK(Int32, Int32, Int32, Int32)
   Ref(ST_RefID)
 }
 
 ///|
 /// 字符串安全转 Int（失败返回 0），core 内部纯计算用
-fn parse_int_local(s : String) -> Int {
+fn parse_int_local(s : String) -> Int32 {
   @string.parse_int(s) catch {
     _ => 0
   }
@@ -61,8 +61,8 @@ pub fn parse_color(s : String) -> Color {
 
 ///|
 /// 两位十六进制 → Int
-fn parse_hex(s : String) -> Int {
-  @string.parse_int(s, base=16) catch {
+fn parse_hex(s : String) -> Int32 {
+  @string.parse_int(s, radix=16) catch {
     _ => 0
   }
 }

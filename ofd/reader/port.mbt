@@ -25,6 +25,10 @@ pub impl Show for OfdError with fn to_string(self) {
 }
 
 ///|
+/// 把 Show::to_string 挂到 OfdError 上：impl 声明本身不再提供点调用
+pub extend OfdError with Show::{to_string}
+
+///|
 pub type OfdResult[T] = Result[T, OfdError]
 
 ///|

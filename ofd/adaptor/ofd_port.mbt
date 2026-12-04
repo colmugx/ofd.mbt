@@ -1,32 +1,24 @@
 ///|
-/// OfdPort 的 mooncake 实现 — @zipc + @flate，三端同步原生兼容
-/// 把 zip 包内所有文件条目加载进 Map，按绝对路径查询
+/// OfdPort 的 zip 容器实现 — moonbitlang/core/archive/zip
+/// 条目由 @zip 解压并校验 CRC-32，本层只负责按绝对路径建索引
 
 ///|
-/// mooncake 版 OfdPort 实现
+/// 基于内存 zip 归档的 OfdPort 实现
 pub struct MooncakeOfdPort {
   entries : Map[String, Bytes]
 }
 
 ///|
-/// 从原始 OFD 字节流构造；失败抛出
+/// 从原始 OFD 字节流构造；容器损坏或条目校验失败时抛出
 pub fn MooncakeOfdPort::from_bytes(data : Bytes) -> MooncakeOfdPort raise {
-  let archive = @zip.Archive::from_bytes(data)
-  let entries : Map[String, Bytes] = {}
-  for m in archive.to_array() {
-    match m.kind() {
-      @zip.MemberKind::File(f) => {
-        let path = m.path()
-        let abs = if path.has_prefix("/") { path } else { "/" + path }
-        // zipc 的 File.data 是存储态 payload：Stored 为原始，Deflate 为压缩数据
-        let payload = match f.compression() {
-          @zip.Stored => f.data
-          @zip.Deflate => @flate.inflate_all(f.data) catch { _ => f.data }
-          @zip.Other(_) => f.data
-        }
-        entries[abs] = payload
-      }
-      _ => ()
+  let archive = @zip.read_all(data)
+  let entries : Map[String, Bytes] = Map([])
+  for entry in archive.entries() {
+    let path = entry.name()
+    // 目录条目名以 "/" 结尾（APPNOTE），OFD 虚拟文件系统里无对应节点
+    if !path.has_suffix("/") {
+      let abs = if path.has_prefix("/") { path } else { "/" + path }
+      entries[abs] = entry.data().to_owned()
     }
   }
   { entries, }

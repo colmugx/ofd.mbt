@@ -1,6 +1,6 @@
 name = "colmugx/ofd"
 
-version = "0.1.1"
+version = "0.2.0"
 
 readme = "README.mbt.md"
 
@@ -13,7 +13,5 @@ keywords = [ "ofd", "invoice", "gbt33190", "reader", "parser" ]
 description = "OFD fixed-layout document reader library for MoonBit."
 
 import {
-  "moonbit-community/XMLParser@0.2.5",
-  "moonbit-community/zipc@0.2.2",
-  "moonbit-community/flate@0.2.0",
+  "moonbit-community/XMLParser@0.2.7",
 }

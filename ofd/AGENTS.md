@@ -15,35 +15,6 @@ You can browse and install extra skills here:
 - In the toplevel directory, there is a `moon.mod` file listing module
   metadata.
 
-## Coding convention
-
-### 写代码前先过"三问"
-
-每段非平凡代码落键之前，自检：
-
-1. **KISS** — 有没有更简单的等价写法？能否用一行表达式替掉一个临时变量、一个 `if` 链、一个 `mut`？
-2. **MoonBit 最佳实践** — 是否符合 block style（`///|` 分隔）？`pub` 是否最小化？是否优先 pattern matching / `is` / `for ... in` / view types 而非手动索引和 mutation？详见 `$moonbit-refactoring`。
-3. **内置 + 标准库 + 函数式** — 是否在重复造标准库已有的轮子？能否用 `Result`/`Option` 的链式处理、`Iter`、view slice、`match` 直接解构，替代显式 `mut` 循环和 `unwrap`？
-
-不满足任何一条，先重构再提交。参考 `$moonbit-refactoring` skill 的具体规则（pattern matching 优先、函数式循环替代 mutation、显式限定 `@pkg.fn`、view types 避免拷贝等）。
-
-### 写注释前先判断必要性
-
-落注释前先问：这行注释删掉，读代码的人还能在 10 秒内看懂吗？
-
-- **删得掉的就删**：变量名/类型名/函数名已经自解释的，不写"是什么"注释。
-- **保留的注释解释"为什么"**：国标条款引用（如 `// GB/T 33190 §7.6`）、绕过平台限制的 hack、违反直觉的设计决策、与上游 ofdrw 行为对齐的必要偏差。
-- **不写"怎么做"注释**：把"怎么做"交给类型签名和测试，而不是散文。
-
-### 其他约定
-
-- MoonBit code is organized in block style, each block is separated by `///|`,
-  the order of each block is irrelevant. In some refactorings, you can process
-  block by block independently.
-
-- Try to keep deprecated blocks in file called `deprecated.mbt` in each
-  directory.
-
 ## Tooling
 
 - `moon check`, `moon test`, and `moon build` **must** be invoked with

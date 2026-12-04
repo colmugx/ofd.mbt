@@ -62,7 +62,7 @@ pub fn child_text(elem : @xml.XMLElement, name : String) -> String? {
 
 ///|
 /// 字符串安全转 Int，失败返回 default
-fn parse_int_safe(s : String, default? : Int = 0) -> Int {
+fn parse_int_safe(s : String, default~ : Int32 = 0) -> Int32 {
   @string.parse_int(s) catch {
     _ => default
   }
@@ -70,7 +70,11 @@ fn parse_int_safe(s : String, default? : Int = 0) -> Int {
 
 ///|
 /// 取属性并转 Int，无属性或解析失败返回 default
-fn attr_int(elem : @xml.XMLElement, name : String, default? : Int = 0) -> Int {
+fn attr_int(
+  elem : @xml.XMLElement,
+  name : String,
+  default~ : Int32 = 0,
+) -> Int32 {
   match elem.get_attribute(name) {
     Some(t) => parse_int_safe(t, default~)
     None => default
@@ -79,7 +83,7 @@ fn attr_int(elem : @xml.XMLElement, name : String, default? : Int = 0) -> Int {
 
 ///|
 /// 字符串安全转 Double，失败返回 default
-fn parse_double_safe(s : String, default? : Double = 0.0) -> Double {
+fn parse_double_safe(s : String, default~ : Double = 0.0) -> Double {
   @string.parse_double(s) catch {
     _ => default
   }
@@ -90,7 +94,7 @@ fn parse_double_safe(s : String, default? : Double = 0.0) -> Double {
 fn attr_double(
   elem : @xml.XMLElement,
   name : String,
-  default? : Double = 0.0,
+  default~ : Double = 0.0,
 ) -> Double {
   match elem.get_attribute(name) {
     Some(t) => parse_double_safe(t, default~)

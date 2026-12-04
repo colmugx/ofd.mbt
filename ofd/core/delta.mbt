@@ -6,7 +6,7 @@
 /// 解析 Delta 偏移量数组为逐字符的偏移列表
 /// delta_str：OFD ST_Array 原始字符串（如 "g 3 0.5 1.0"）
 /// content_length：文本字符数，不足时用末尾值补齐
-pub fn parse_delta(delta_str : String, content_length : Int) -> Array[Double] {
+pub fn parse_delta(delta_str : String, content_length : Int32) -> Array[Double] {
   if delta_str.is_empty() {
     return []
   }

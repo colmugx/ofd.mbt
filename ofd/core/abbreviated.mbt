@@ -89,7 +89,7 @@ pub fn AbbreviatedData::parse(s : String) -> AbbreviatedData {
     match PathOp::from_str(tok) {
       Some(op) => {
         match cur_op {
-          Some(prev) => ops.push({ op: prev, args: cur_args })
+          Some(prev) => ops.push({ op: prev, args: cur_args, })
           None => ()
         }
         cur_op = Some(op)
@@ -99,7 +99,7 @@ pub fn AbbreviatedData::parse(s : String) -> AbbreviatedData {
     }
   }
   match cur_op {
-    Some(prev) => ops.push({ op: prev, args: cur_args })
+    Some(prev) => ops.push({ op: prev, args: cur_args, })
     None => ()
   }
   { ops, }
@@ -139,6 +139,6 @@ pub fn AbbreviatedData::to_str(self : AbbreviatedData) -> String {
 
 ///|
 /// 指令数量
-pub fn AbbreviatedData::size(self : AbbreviatedData) -> Int {
+pub fn AbbreviatedData::size(self : AbbreviatedData) -> Int32 {
   self.ops.length()
 }

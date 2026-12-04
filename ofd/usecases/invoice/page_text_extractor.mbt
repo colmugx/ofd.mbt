@@ -10,7 +10,7 @@ pub struct PageTextExtractor {
 
 ///|
 pub fn PageTextExtractor::new() -> PageTextExtractor {
-  { _placeholder: () }
+  { _placeholder: (), }
 }
 
 ///|

@@ -17,7 +17,7 @@ pub(all) enum Weight {
 
 ///|
 /// Weight 整数解析，未知值默认 W400
-pub fn Weight::from_int(n : Int) -> Weight {
+pub fn Weight::from_int(n : Int32) -> Weight {
   match n {
     100 => W100
     200 => W200

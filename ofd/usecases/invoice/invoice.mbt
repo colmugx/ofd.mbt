@@ -43,20 +43,20 @@ pub fn[Port : @reader.OfdPort] extract_invoice(
   }
   // 读 Attachs/original_invoice.xml（数电发票的结构化原数据，fp schema）
   let original_invoice = reader.read_xml_at("Attachs/original_invoice.xml")
-  let ctx : ExtractContext = { custom_datas, texts, original_invoice }
+  let ctx : ExtractContext = { custom_datas, texts, original_invoice, }
   let oi = OriginalInvoiceExtractor::new()
   let cd = CustomDatasExtractor::new()
   let pt = PageTextExtractor::new()
   // 优先级：OriginalInvoice > CustomDatas > PageText
+  let sources : Array[&InvoiceExtractor] = [oi, cd, pt]
   let pick = fn(field : InvoiceField) -> String? {
-    match oi.extract(ctx, field) {
-      Some(v) => Some(v)
-      None =>
-        match cd.extract(ctx, field) {
-          Some(v) => Some(v)
-          None => pt.extract(ctx, field)
-        }
+    for source in sources {
+      match source.extract(ctx, field) {
+        Some(v) => return Some(v)
+        None => ()
+      }
     }
+    None
   }
   Ok({
     invoice_no: pick(InvoiceNo),
@@ -85,7 +85,7 @@ pub fn[Port : @reader.OfdPort] extract_invoice(
 ///|
 /// 发票转 JSON 字符串（indent=2）
 pub fn invoice_to_json(inv : VatInvoice) -> String {
-  let obj : Map[String, Json] = {}
+  let obj : Map[String, Json] = Map([])
   add_opt(obj, "InvoiceNo", inv.invoice_no)
   add_opt(obj, "InvoiceCode", inv.invoice_code)
   add_opt(obj, "InvoiceDate", inv.invoice_date)

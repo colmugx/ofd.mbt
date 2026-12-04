@@ -10,7 +10,7 @@ pub struct OriginalInvoiceExtractor {
 
 ///|
 pub fn OriginalInvoiceExtractor::new() -> OriginalInvoiceExtractor {
-  { _placeholder: () }
+  { _placeholder: (), }
 }
 
 ///|

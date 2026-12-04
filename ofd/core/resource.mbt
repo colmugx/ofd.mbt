@@ -31,7 +31,7 @@ pub(all) struct ColorSpace {
   id : ST_ID
   type_ : String
   profile : ST_Loc?
-  bits_per_component : Int?
+  bits_per_component : Int32?
 }
 
 ///|
@@ -39,8 +39,8 @@ pub(all) struct ColorSpace {
 pub(all) struct DrawParam {
   id : ST_ID
   line_width : Double?
-  line_cap : Int?
-  line_join : Int?
+  line_cap : Int32?
+  line_join : Int32?
   miter_limit : Double?
   fill_color : Color?
   stroke_color : Color?

@@ -1,5 +1,8 @@
 import {
   "colmugx/ofd/reader",
-  "colmugx/ofd/core",
   "moonbit-community/XMLParser" @xml,
 }
+
+import {
+  "moonbitlang/core/encoding/utf8" @encoding/utf8,
+} for "test"
