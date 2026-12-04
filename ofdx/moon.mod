@@ -1,8 +1,8 @@
 name = "colmugx/ofdx"
 
-version = "0.1.0"
+version = "0.2.0"
 
-readme = "README.mbt.md"
+readme = "README.md"
 
 repository = "https://github.com/colmugx/ofd.mbt"
 
@@ -12,9 +12,9 @@ keywords = [ "ofd", "invoice", "cli", "wasm" ]
 
 preferred_target = "wasm-gc"
 
-description = "OFD fixed-layout document reader library for MoonBit."
+description = "Command-line front end for OFD fixed-layout documents."
 
 import {
-  "colmugx/ofd@0.1.1",
+  "colmugx/ofd@0.2.0",
   "moonbitlang/x@0.4.46",
 }

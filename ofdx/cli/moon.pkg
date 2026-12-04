@@ -1,0 +1,7 @@
+import {
+  "colmugx/ofd/adaptor",
+  "colmugx/ofd/reader",
+  "colmugx/ofd/usecases/invoice",
+  "moonbitlang/x/fs",
+  "moonbitlang/core/argparse",
+}

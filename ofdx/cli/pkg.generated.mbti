@@ -1,0 +1,20 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "colmugx/ofdx/cli"
+
+// Values
+pub fn dispatch(ArrayView[String]) -> CliResponse
+
+pub fn version() -> String
+
+// Errors
+
+// Types and methods
+pub(all) struct CliResponse {
+  exit_code : Int32
+  stdout : String
+  stderr : String
+}
+
+// Type aliases
+
+// Traits
