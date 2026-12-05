@@ -1,7 +1,7 @@
-# Tag-driven release: version gate, five native ofdx binaries on the GitHub
-# release, Mooncakes publication, npm publication, and the Pages demo (its own
-# workflow). Every job after the gate runs in parallel; the release job only
-# waits for the gate and the binary matrix.
+# Tag-driven release: version gate, Mooncakes publication, npm publication.
+# The Pages demo ships from its own workflow. ofdx is a MoonBit-ecosystem
+# command, distributed through mooncakes; there are no binary artifacts to
+# build or attach. Every job after the gate runs in parallel.
 #
 # Secrets: MOONCAKES_TOKEN (published credentials file) and NPM_TOKEN.
 name: release
@@ -17,7 +17,7 @@ on:
         required: true
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.RELEASE_REF }}
 
@@ -64,104 +64,6 @@ jobs:
       - name: js build
         run: cd js && bun run build
 
-  binaries:
-    name: build ofdx (${{ matrix.target }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-14, target: darwin-arm64 }
-          - { os: ubuntu-latest, target: linux-x64 }
-          - { os: ubuntu-24.04-arm, target: linux-arm64 }
-          - { os: windows-latest, target: windows-x64, msvc: x64 }
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ env.RELEASE_REF }}
-
-      - name: disable auto CRLF (Windows)
-        if: runner.os == 'Windows'
-        run: git config --global core.autocrlf false
-
-      - name: install MSVC (Windows)
-        if: runner.os == 'Windows'
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: ${{ matrix.msvc }}
-
-      - name: install moon (unix)
-        if: runner.os != 'Windows'
-        run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
-          echo "$HOME/.moon/bin" >> $GITHUB_PATH
-
-      - name: install moon (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
-          irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
-          "$HOME\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
-
-      - name: moon version
-        run: moon version --all
-
-      - name: moon update
-        run: moon update
-
-      - name: build ofdx
-        run: moon build ofdx --target native --release --output-json
-
-      - name: stage binary (unix)
-        if: runner.os != 'Windows'
-        run: |
-          mkdir -p stage
-          cp "_build/native/release/build/colmugx/ofdx/ofdx.exe" stage/ofdx
-          chmod +x stage/ofdx
-
-      - name: stage binary (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path stage | Out-Null
-          Copy-Item "_build\native\release\build\colmugx\ofdx\ofdx.exe" -Destination "stage\ofdx.exe"
-
-      # A release artifact must be the architecture its filename promises;
-      # this reads the PE header rather than trusting the runner.
-      - name: assert PE machine (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $bytes = [System.IO.File]::ReadAllBytes("stage\ofdx.exe")
-          $pe = [BitConverter]::ToInt32($bytes, 0x3C)
-          $machine = [BitConverter]::ToUInt16($bytes, $pe + 4)
-          if ($machine -ne 0x8664) {
-            Write-Error ("PE machine 0x{0:X4}, expected 0x8664 (AMD64)" -f $machine)
-            exit 1
-          }
-          Write-Host ("PE machine 0x{0:X4} ok" -f $machine)
-
-      - name: package (unix)
-        if: runner.os != 'Windows'
-        working-directory: stage
-        run: tar -czf "ofdx-${{ matrix.target }}.tar.gz" ofdx
-
-      - name: package (Windows)
-        if: runner.os == 'Windows'
-        working-directory: stage
-        shell: pwsh
-        run: Compress-Archive -Path "ofdx.exe" -DestinationPath "ofdx-${{ matrix.target }}.zip" -Force
-
-      - uses: actions/upload-artifact@v6
-        with:
-          name: binaries-${{ matrix.target }}
-          path: |
-            stage/*.tar.gz
-            stage/*.zip
-          retention-days: 7
-
   mooncakes:
     name: publish to mooncakes
     needs: [check]
@@ -170,7 +72,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.RELEASE_REF }}
 
@@ -234,7 +136,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.RELEASE_REF }}
 
@@ -271,30 +173,3 @@ jobs:
             exit 1
           fi
           npm publish --provenance --access public
-
-  release:
-    name: publish GitHub release
-    needs: [check, binaries]
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: download binaries
-        uses: actions/download-artifact@v7
-        with:
-          pattern: binaries-*
-          merge-multiple: true
-          path: staging
-
-      - name: checksums
-        working-directory: staging
-        run: sha256sum *.tar.gz *.zip > SHA256SUMS
-
-      - name: create release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: |
-            staging/*.tar.gz
-            staging/*.zip
-            staging/SHA256SUMS
-          generate_release_notes: true
