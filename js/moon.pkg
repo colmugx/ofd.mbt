@@ -1,0 +1,8 @@
+import {
+  "colmugx/ofd/adaptor",
+  "colmugx/ofd/core",
+  "colmugx/ofd/reader",
+  "colmugx/ofd/usecases/invoice",
+}
+
+pkgtype(kind: "foreign_library")

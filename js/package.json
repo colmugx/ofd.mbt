@@ -1,0 +1,51 @@
+{
+  "name": "@colmugx/ofd",
+  "version": "0.2.0",
+  "description": "OFD (GB/T 33190) reader and VAT invoice extractor, backed by MoonBit compiled to JavaScript.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "bun build.ts",
+    "pretest": "bun run build",
+    "test": "node --test test/api.test.mjs",
+    "bench": "node bench/bench.mjs",
+    "example": "bun run build && bun examples/build.ts",
+    "prepack": "bun run build"
+  },
+  "keywords": [
+    "ofd",
+    "gbt33190",
+    "invoice",
+    "parser",
+    "moonbit"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/colmugx/ofd.mbt"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "bun-plugin-moonbit": "^0.1.0-beta.0"
+  }
+}

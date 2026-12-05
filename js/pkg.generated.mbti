@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "colmugx/ofd-js/bridge"
+
+// Values
+pub fn invoice_json(Bytes) -> String
+
+pub fn parse_json(Bytes) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
