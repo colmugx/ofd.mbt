@@ -1,0 +1,345 @@
+# Tag-driven release: version gate, five native ofdx binaries on the GitHub
+# release, Mooncakes publication, npm publication, and the Pages demo (its own
+# workflow). Every job after the gate runs in parallel; the release job only
+# waits for the gate and the binary matrix.
+#
+# Secrets: MOONCAKES_TOKEN (published credentials file) and NPM_TOKEN.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing vX.Y.Z tag to release or retry"
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+  RELEASE_REF: ${{ github.event_name == 'push' && github.ref || format('refs/tags/{0}', inputs.tag) }}
+
+jobs:
+  check:
+    name: release gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RELEASE_REF }}
+
+      - name: Set up MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: version gate
+        run: node scripts/check-release-version.mjs "$RELEASE_TAG"
+
+      - name: moon update
+        run: moon update
+
+      - name: moon check
+        run: moon check --output-json
+
+      - name: moon test
+        run: moon test --target native --output-json
+
+      - name: js install
+        run: cd js && bun install --frozen-lockfile
+
+      - name: js build
+        run: cd js && bun run build
+
+  binaries:
+    name: build ofdx (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-14, target: darwin-arm64 }
+          - { os: ubuntu-latest, target: linux-x64 }
+          - { os: ubuntu-24.04-arm, target: linux-arm64 }
+          - { os: windows-latest, target: windows-x64, msvc: x64 }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RELEASE_REF }}
+
+      - name: disable auto CRLF (Windows)
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
+      - name: install MSVC (Windows)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.msvc }}
+
+      - name: install moon (unix)
+        if: runner.os != 'Windows'
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: install moon (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+          irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          "$HOME\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - name: moon version
+        run: moon version --all
+
+      - name: moon update
+        run: moon update
+
+      - name: build ofdx
+        run: moon build ofdx --target native --release --output-json
+
+      - name: stage binary (unix)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p stage
+          cp "_build/native/release/build/colmugx/ofdx/ofdx.exe" stage/ofdx
+          chmod +x stage/ofdx
+
+      - name: stage binary (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path stage | Out-Null
+          Copy-Item "_build\native\release\build\colmugx\ofdx\ofdx.exe" -Destination "stage\ofdx.exe"
+
+      - name: version smoke (unix)
+        if: runner.os != 'Windows'
+        working-directory: stage
+        run: |
+          out="$(./ofdx --version)"
+          echo "ofdx --version: $out"
+          if [[ "$out" != "${RELEASE_TAG#v}" ]]; then
+            echo "::error::expected ${RELEASE_TAG#v}, got $out"
+            exit 1
+          fi
+
+      - name: version smoke (Windows)
+        if: runner.os == 'Windows'
+        working-directory: stage
+        shell: pwsh
+        run: |
+          $out = (& ".\ofdx.exe" --version) -join ' '
+          Write-Host "ofdx --version: $out"
+          if ($out.Trim() -ne ($env:RELEASE_TAG -replace '^v', '')) {
+            Write-Error "expected $($env:RELEASE_TAG -replace '^v', ''), got $out"
+            exit 1
+          }
+
+      # The fixture is generated, not committed: CI never carries a real invoice.
+      - name: invoice smoke (unix)
+        if: runner.os != 'Windows'
+        run: |
+          node scripts/make-fixture.mjs stage/synthetic.ofd
+          cd stage
+          ./ofdx invoice synthetic.ofd | head -c 200
+          echo
+          ./ofdx invoice synthetic.ofd | grep -q '"InvoiceNo": "24000000000"'
+
+      - name: invoice smoke (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          node scripts/make-fixture.mjs stage/synthetic.ofd
+          $json = (& ".\stage\ofdx.exe" invoice "stage\synthetic.ofd") -join "`n"
+          if ($json -notmatch '"InvoiceNo": "24000000000"') {
+            Write-Error "invoice extraction failed"
+            exit 1
+          }
+          Write-Host "invoice ok"
+
+      # An x64 binary runs under emulation on an ARM64 runner, so --version alone
+      # cannot prove the architecture. Read the PE header instead.
+      - name: assert PE machine (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bytes = [System.IO.File]::ReadAllBytes("stage\ofdx.exe")
+          $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+          $machine = [BitConverter]::ToUInt16($bytes, $pe + 4)
+          if ($machine -ne 0x8664) {
+            Write-Error ("PE machine 0x{0:X4}, expected 0x8664 (AMD64)" -f $machine)
+            exit 1
+          }
+          Write-Host ("PE machine 0x{0:X4} ok" -f $machine)
+
+      - name: package (unix)
+        if: runner.os != 'Windows'
+        working-directory: stage
+        run: tar -czf "ofdx-${{ matrix.target }}.tar.gz" ofdx
+
+      - name: package (Windows)
+        if: runner.os == 'Windows'
+        working-directory: stage
+        shell: pwsh
+        run: Compress-Archive -Path "ofdx.exe" -DestinationPath "ofdx-${{ matrix.target }}.zip" -Force
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: binaries-${{ matrix.target }}
+          path: |
+            stage/*.tar.gz
+            stage/*.zip
+          retention-days: 7
+
+  mooncakes:
+    name: publish to mooncakes
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RELEASE_REF }}
+
+      - name: Set up MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: version gate
+        run: node scripts/check-release-version.mjs "$RELEASE_TAG"
+
+      - name: moon update
+        run: moon update
+
+      - name: require MOONCAKES_TOKEN
+        env:
+          MOONCAKES_TOKEN: ${{ secrets.MOONCAKES_TOKEN }}
+        run: |
+          if [[ -z "${MOONCAKES_TOKEN}" ]]; then
+            echo "::error::MOONCAKES_TOKEN repository secret is missing"
+            exit 1
+          fi
+
+      - name: write mooncakes credentials
+        env:
+          MOONCAKES_TOKEN: ${{ secrets.MOONCAKES_TOKEN }}
+        run: |
+          umask 077
+          mkdir -p "$HOME/.moon"
+          printf '%s' "${MOONCAKES_TOKEN}" > "$HOME/.moon/credentials.json"
+
+      - name: publish colmugx/ofd
+        working-directory: ofd
+        run: moon publish
+
+      # ofdx depends on the version published above; the registry needs a
+      # moment before it resolves, so retry the resolution-sensitive step.
+      - name: publish colmugx/ofdx
+        working-directory: ofdx
+        run: |
+          for attempt in 1 2 3; do
+            if moon publish; then
+              exit 0
+            fi
+            echo "publish attempt ${attempt} failed; retrying in 20s"
+            sleep 20
+          done
+          echo "::error::colmugx/ofdx failed to publish after 3 attempts"
+          exit 1
+
+      - name: remove mooncakes credentials
+        if: always()
+        run: rm -f "$HOME/.moon/credentials.json"
+
+  npm:
+    name: publish to npm
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RELEASE_REF }}
+
+      - name: Set up MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: version gate
+        run: node scripts/check-release-version.mjs "$RELEASE_TAG"
+
+      - name: moon update
+        run: moon update
+
+      - name: build package
+        run: cd js && bun install --frozen-lockfile && bun run build
+
+      - name: publish
+        working-directory: js
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [[ -z "${NODE_AUTH_TOKEN}" ]]; then
+            echo "::error::NPM_TOKEN repository secret is missing"
+            exit 1
+          fi
+          npm publish --provenance --access public
+
+  release:
+    name: publish GitHub release
+    needs: [check, binaries]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: download binaries
+        uses: actions/download-artifact@v7
+        with:
+          pattern: binaries-*
+          merge-multiple: true
+          path: staging
+
+      - name: checksums
+        working-directory: staging
+        run: sha256sum *.tar.gz *.zip > SHA256SUMS
+
+      - name: create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: |
+            staging/*.tar.gz
+            staging/*.zip
+            staging/SHA256SUMS
+          generate_release_notes: true

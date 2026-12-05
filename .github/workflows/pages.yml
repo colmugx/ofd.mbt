@@ -1,0 +1,74 @@
+# Publishes the browser demo to GitHub Pages on a release tag, in parallel with
+# the other release jobs. Enable Pages with "GitHub Actions" as the source in
+# the repository settings once.
+name: pages
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      # The footer carries the released version, so a tag build must match it.
+      - name: version gate
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node scripts/check-release-version.mjs "${{ github.ref_name }}"
+
+      - name: moon update
+        run: moon update
+
+      - name: install
+        run: cd js && bun install --frozen-lockfile
+
+      - name: build demo
+        run: |
+          cd js
+          bun run build
+          bun examples/build.ts
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: js/examples/dist
+
+  deploy:
+    name: deploy demo
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
