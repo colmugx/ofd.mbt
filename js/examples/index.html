@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ofd.mbt · 解析测试</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="bar">
+        <div class="mark">
+          <h1>ofd.mbt <span>解析测试</span></h1>
+        </div>
+        <div class="controls">
+          <label class="feeder">
+            <input id="file" type="file" accept=".ofd,application/octet-stream" />
+            <span class="slot" aria-hidden="true"></span>
+            上传 ofd 文件
+          </label>
+        </div>
+      </header>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <main>
+        <section class="record" id="record" aria-label="解析结果">
+          <div class="record-head">
+            <h2>解析结果</h2>
+            <span class="hint" id="recordHint">暂未提交</span>
+          </div>
+          <div id="sections"></div>
+        </section>
+
+        <aside class="checks" id="checks" aria-label="核对">
+          <div class="checks-head">
+            <h2>核对</h2>
+            <span class="count" id="checkCount">–</span>
+          </div>
+          <ul id="checkList"></ul>
+          <div class="verdict">
+            <strong id="verdictValue">–</strong>
+            <span id="verdictNote">等待数据</span>
+          </div>
+        </aside>
+      </main>
+
+      <footer id="meta" hidden>
+        <dl class="counters">
+          <div><dt>文件</dt><dd id="c-bytes">–</dd></div>
+          <div><dt>页数</dt><dd id="c-pages">–</dd></div>
+          <div><dt>字段</dt><dd id="c-fields">–</dd></div>
+          <div><dt>首次</dt><dd id="c-ms">–</dd></div>
+          <div><dt>再次</dt><dd id="c-warm">–</dd></div>
+        </dl>
+        <p class="meta-line">
+          <span class="version"></span>
+          <a class="repo" href="https://github.com/colmugx/ofd.mbt">源码与文档 · github.com/colmugx/ofd.mbt</a>
+        </p>
+        <details class="source">
+          <summary>
+            <span><b>源数据</b> 解析结果 JSON</span>
+            <span id="c-size">–</span>
+          </summary>
+          <pre id="raw"></pre>
+        </details>
+      </footer>
+    </div>
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>

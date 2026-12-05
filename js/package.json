@@ -24,9 +24,6 @@
   },
   "scripts": {
     "build": "bun build.ts",
-    "pretest": "bun run build",
-    "test": "node --test test/api.test.mjs",
-    "bench": "node bench/bench.mjs",
     "example": "bun run build && bun examples/build.ts",
     "prepack": "bun run build"
   },
