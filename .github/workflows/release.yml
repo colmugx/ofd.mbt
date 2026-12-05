@@ -108,21 +108,6 @@ jobs:
         working-directory: ofd
         run: moon publish
 
-      # ofdx depends on the version published above; the registry needs a
-      # moment before it resolves, so retry the resolution-sensitive step.
-      - name: publish colmugx/ofdx
-        working-directory: ofdx
-        run: |
-          for attempt in 1 2 3; do
-            if moon publish; then
-              exit 0
-            fi
-            echo "publish attempt ${attempt} failed; retrying in 20s"
-            sleep 20
-          done
-          echo "::error::colmugx/ofdx failed to publish after 3 attempts"
-          exit 1
-
       - name: remove mooncakes credentials
         if: always()
         run: rm -f "$HOME/.moon/credentials.json"
