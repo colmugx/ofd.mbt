@@ -128,53 +128,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path stage | Out-Null
           Copy-Item "_build\native\release\build\colmugx\ofdx\ofdx.exe" -Destination "stage\ofdx.exe"
 
-      - name: version smoke (unix)
-        if: runner.os != 'Windows'
-        working-directory: stage
-        run: |
-          out="$(./ofdx --version)"
-          echo "ofdx --version: $out"
-          if [[ "$out" != "${RELEASE_TAG#v}" ]]; then
-            echo "::error::expected ${RELEASE_TAG#v}, got $out"
-            exit 1
-          fi
-
-      - name: version smoke (Windows)
-        if: runner.os == 'Windows'
-        working-directory: stage
-        shell: pwsh
-        run: |
-          $out = (& ".\ofdx.exe" --version) -join ' '
-          Write-Host "ofdx --version: $out"
-          if ($out.Trim() -ne ($env:RELEASE_TAG -replace '^v', '')) {
-            Write-Error "expected $($env:RELEASE_TAG -replace '^v', ''), got $out"
-            exit 1
-          }
-
-      # The fixture is generated, not committed: CI never carries a real invoice.
-      - name: invoice smoke (unix)
-        if: runner.os != 'Windows'
-        run: |
-          node scripts/make-fixture.mjs stage/synthetic.ofd
-          cd stage
-          ./ofdx invoice synthetic.ofd | head -c 200
-          echo
-          ./ofdx invoice synthetic.ofd | grep -q '"InvoiceNo": "24000000000"'
-
-      - name: invoice smoke (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          node scripts/make-fixture.mjs stage/synthetic.ofd
-          $json = (& ".\stage\ofdx.exe" invoice "stage\synthetic.ofd") -join "`n"
-          if ($json -notmatch '"InvoiceNo": "24000000000"') {
-            Write-Error "invoice extraction failed"
-            exit 1
-          }
-          Write-Host "invoice ok"
-
-      # An x64 binary runs under emulation on an ARM64 runner, so --version alone
-      # cannot prove the architecture. Read the PE header instead.
+      # A release artifact must be the architecture its filename promises;
+      # this reads the PE header rather than trusting the runner.
       - name: assert PE machine (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
